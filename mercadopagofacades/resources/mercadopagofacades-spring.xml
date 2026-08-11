@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Spring wiring for the Mercado Pago facade layer. -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <alias name="defaultMPPaymentFacade" alias="mpPaymentFacade"/>
+    <bean id="defaultMPPaymentFacade"
+          class="br.com.mercadopago.facades.impl.MPPaymentFacadeImpl">
+        <property name="mpPaymentService" ref="mpPaymentService"/>
+        <property name="installmentRuleService" ref="mpInstallmentRuleService"/>
+        <property name="cartService" ref="cartService"/>
+        <property name="checkoutService" ref="commerceCheckoutService"/>
+        <property name="modelService" ref="modelService"/>
+    </bean>
+
+</beans>

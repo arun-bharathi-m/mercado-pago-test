@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Facade layer for the Mercado Pago integration. -->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    <extension abstractclassprefix="Generated" classprefix="MercadoPagoFacades" name="mercadopagofacades">
+
+        <requires-extension name="mercadopagocore"/>
+        <requires-extension name="commercefacades"/>
+
+        <coremodule generated="true"
+                    manager="br.com.mercadopago.facades.jalo.MercadoPagoFacadesManager"
+                    packageroot="br.com.mercadopago.facades"/>
+
+        <meta key="extgen-template-extension" value="yempty"/>
+    </extension>
+</extensioninfo>

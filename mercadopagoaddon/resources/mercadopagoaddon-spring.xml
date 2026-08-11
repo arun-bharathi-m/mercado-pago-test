@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ AddOn application context. Registers the storefront checkout controller that
+ renders the transparent-checkout form and submits MP.js-tokenized payloads to
+ the facade layer.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:annotation-config/>
+    <context:component-scan base-package="br.com.mercadopago.addon.controllers"/>
+
+    <!-- Expose the MP public key to the storefront JS via a config-backed bean. -->
+    <bean id="mercadoPagoStorefrontConfig"
+          class="br.com.mercadopago.addon.config.MercadoPagoStorefrontConfig">
+        <property name="publicKey" value="${mercadopago.public.key}"/>
+        <property name="locale" value="pt-BR"/>
+    </bean>
+
+</beans>

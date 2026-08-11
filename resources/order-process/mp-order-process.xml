@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Mercado Pago order business process.
+
+ Flow:
+   start
+     -> reserveStock            (reserve inventory, set TTL from payment method)
+     -> createPayment           (call MP via MPPaymentService through an action)
+     -> waitForPaymentResult    (async gate: order stays PAYMENT_PENDING until the
+                                 webhook triggers '<process>_mp_payment_result', or a
+                                 method-specific timeout fires -> PIX 30m / Boleto 3d)
+     -> OK   -> fraudCheck -> confirmOrder -> fulfilment (end: SUCCESS)
+     -> NOK  -> cancelPayment  -> releaseStock -> failed (end: FAILED)
+     -> WAIT (timeout) -> expirePayment -> releaseStock -> expired (end: FAILED)
+
+ The waitForPaymentResult node is the core async requirement: the order is NOT
+ confirmed synchronously; confirmation happens only when Mercado Pago notifies us.
+-->
+<process xmlns="http://www.hybris.de/xsd/processdefinition"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         start="reserveStock"
+         name="mp-order-process"
+         processClass="de.hybris.platform.orderprocessing.model.OrderProcessModel"
+         onError="error">
+
+    <!-- 1. Reserve stock and stamp the TTL aligned with the payment method. -->
+    <action id="reserveStock" bean="mpReserveStockAction">
+        <transition name="OK" to="createPayment"/>
+        <transition name="NOK" to="failed"/>
+    </action>
+
+    <!-- 2. Create the payment at Mercado Pago (PIX/card/boleto/multi-card). -->
+    <action id="createPayment" bean="mpCreatePaymentAction">
+        <!-- Synchronous rejection (e.g. card declined at authorization time). -->
+        <transition name="OK" to="waitForPaymentResult"/>
+        <transition name="NOK" to="releaseStock"/>
+    </action>
+
+    <!--
+      3. Async gate. The order remains in PAYMENT_PENDING here.
+         - The webhook service fires event 'mp-order-process_mp_payment_result'
+           (i.e. '<process.code>_mp_payment_result') which releases this wait.
+         - If no notification arrives within the configured timeout the WAIT
+           transition fires: PIX after 30 minutes, Boleto after 3 days. The
+           concrete delay is computed by mpReserveStockAction and stored on the
+           process; the timeout below is the safety net upper bound.
+    -->
+    <wait id="waitForPaymentResult" then="evaluatePaymentResult" prependProcessCode="true">
+        <case event="mp_payment_result"/>
+        <timeout delay="PT72H" then="expirePayment"/>
+    </wait>
+
+    <!-- 4. Branch on the resolved payment result recorded by the webhook. -->
+    <action id="evaluatePaymentResult" bean="mpEvaluatePaymentResultAction">
+        <transition name="OK" to="fraudCheck"/>
+        <transition name="NOK" to="releaseStock"/>
+        <transition name="REFUNDED" to="releaseStock"/>
+        <transition name="WAIT" to="waitForPaymentResult"/>
+    </action>
+
+    <!-- 5. Standard post-approval steps. -->
+    <action id="fraudCheck" bean="mpFraudCheckAction">
+        <transition name="OK" to="confirmOrder"/>
+        <transition name="POTENTIAL" to="manualFraudCheck"/>
+        <transition name="NOK" to="cancelPayment"/>
+    </action>
+
+    <action id="manualFraudCheck" bean="mpManualFraudCheckAction">
+        <transition name="OK" to="confirmOrder"/>
+        <transition name="NOK" to="cancelPayment"/>
+    </action>
+
+    <action id="confirmOrder" bean="mpConfirmOrderAction">
+        <transition name="OK" to="fulfilment"/>
+        <transition name="NOK" to="error"/>
+    </action>
+
+    <!-- Hand over to the fulfilment / consignment sub-process. -->
+    <action id="fulfilment" bean="mpStartFulfilmentAction">
+        <transition name="OK" to="success"/>
+        <transition name="NOK" to="error"/>
+    </action>
+
+    <!-- ===================== Compensation / failure paths ===================== -->
+
+    <!-- Void/cancel an already-created payment (also compensates multi-card legs). -->
+    <action id="cancelPayment" bean="mpCancelPaymentAction">
+        <transition name="OK" to="releaseStock"/>
+        <transition name="NOK" to="releaseStock"/>
+    </action>
+
+    <!-- Explicit expiration handling for async methods that timed out. -->
+    <action id="expirePayment" bean="mpExpirePaymentAction">
+        <transition name="OK" to="releaseStock"/>
+        <transition name="NOK" to="releaseStock"/>
+    </action>
+
+    <!-- Release the reserved inventory back to available stock. -->
+    <action id="releaseStock" bean="mpReleaseStockAction">
+        <transition name="OK" to="failed"/>
+        <transition name="NOK" to="error"/>
+    </action>
+
+    <!-- ===================== Terminal states ===================== -->
+    <end id="success" state="SUCCEEDED">Order paid and handed to fulfilment.</end>
+    <end id="failed" state="FAILED">Payment not completed; stock released.</end>
+    <end id="error" state="ERROR">Unexpected error in the Mercado Pago order process.</end>
+
+</process>

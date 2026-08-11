@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Spring wiring for the Mercado Pago core extension.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/util
+           http://www.springframework.org/schema/util/spring-util.xsd">
+
+    <!-- ============ Low level HTTP API client ============ -->
+    <bean id="mpApiClient" class="br.com.mercadopago.core.client.impl.DefaultMercadoPagoApiClient">
+        <property name="baseUrl" value="${mercadopago.api.base.url}"/>
+        <property name="accessToken" value="${mercadopago.access.token}"/>
+        <property name="connectTimeoutMs" value="${mercadopago.http.connect.timeout.ms}"/>
+        <property name="readTimeoutMs" value="${mercadopago.http.read.timeout.ms}"/>
+        <property name="maxRetries" value="${mercadopago.http.max.retries}"/>
+        <property name="integratorId" value="${mercadopago.integrator.id}"/>
+    </bean>
+
+    <!-- ============ Installment engine ============ -->
+    <bean id="mpInstallmentRuleDao" class="br.com.mercadopago.core.dao.impl.DefaultMPInstallmentRuleDao">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <alias name="defaultMPInstallmentRuleService" alias="mpInstallmentRuleService"/>
+    <bean id="defaultMPInstallmentRuleService"
+          class="br.com.mercadopago.core.service.impl.MPInstallmentRuleServiceImpl">
+        <property name="installmentRuleDao" ref="mpInstallmentRuleDao"/>
+        <property name="defaultMaxInstallments" value="${mercadopago.installments.default.max}"/>
+        <property name="defaultInterestFreeMax" value="${mercadopago.installments.default.interestfree.max}"/>
+        <property name="defaultMinAmountPerInstallment"
+                  value="${mercadopago.installments.default.min.amount.per.installment}"/>
+    </bean>
+
+    <!-- ============ Payment strategies ============ -->
+    <bean id="abstractMPPaymentStrategy" abstract="true"
+          class="br.com.mercadopago.core.strategy.impl.AbstractMPPaymentStrategy">
+        <property name="apiClient" ref="mpApiClient"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <bean id="mpPixStrategy" parent="abstractMPPaymentStrategy"
+          class="br.com.mercadopago.core.strategy.impl.MPPixStrategy">
+        <property name="pixExpirationMinutes" value="${mercadopago.pix.expiration.minutes}"/>
+    </bean>
+
+    <bean id="mpCreditCardStrategy" parent="abstractMPPaymentStrategy"
+          class="br.com.mercadopago.core.strategy.impl.MPCreditCardStrategy">
+        <property name="installmentRuleService" ref="mpInstallmentRuleService"/>
+    </bean>
+
+    <bean id="mpDebitCardStrategy" parent="abstractMPPaymentStrategy"
+          class="br.com.mercadopago.core.strategy.impl.MPCreditCardStrategy">
+        <property name="installmentRuleService" ref="mpInstallmentRuleService"/>
+    </bean>
+
+    <bean id="mpBoletoStrategy" parent="abstractMPPaymentStrategy"
+          class="br.com.mercadopago.core.strategy.impl.MPBoletoStrategy">
+        <property name="boletoExpirationDays" value="${mercadopago.boleto.expiration.days}"/>
+    </bean>
+
+    <bean id="mpMultiCardStrategy" parent="abstractMPPaymentStrategy"
+          class="br.com.mercadopago.core.strategy.impl.MPMultiCardStrategy">
+        <property name="maxCards" value="${mercadopago.multicard.max.cards}"/>
+        <property name="legTimeoutMs" value="${mercadopago.multicard.leg.timeout.ms}"/>
+    </bean>
+
+    <!-- Registry mapping payment method enum -> strategy bean -->
+    <util:map id="mpPaymentStrategyMap" key-type="java.lang.String"
+              value-type="br.com.mercadopago.core.strategy.MPPaymentStrategy">
+        <entry key="PIX" value-ref="mpPixStrategy"/>
+        <entry key="CREDIT_CARD" value-ref="mpCreditCardStrategy"/>
+        <entry key="DEBIT_CARD" value-ref="mpDebitCardStrategy"/>
+        <entry key="BOLETO" value-ref="mpBoletoStrategy"/>
+        <entry key="MULTI_CARD" value-ref="mpMultiCardStrategy"/>
+        <entry key="WALLET" value-ref="mpPixStrategy"/>
+    </util:map>
+
+    <!-- ============ Payment service facade over strategies ============ -->
+    <alias name="defaultMPPaymentService" alias="mpPaymentService"/>
+    <bean id="defaultMPPaymentService"
+          class="br.com.mercadopago.core.service.impl.MPPaymentServiceImpl">
+        <property name="strategyMap" ref="mpPaymentStrategyMap"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="apiClient" ref="mpApiClient"/>
+    </bean>
+
+    <!-- ============ Webhook processing ============ -->
+    <alias name="defaultMPWebhookService" alias="mpWebhookService"/>
+    <bean id="defaultMPWebhookService"
+          class="br.com.mercadopago.core.webhook.impl.MPWebhookServiceImpl">
+        <property name="modelService" ref="modelService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="businessProcessService" ref="businessProcessService"/>
+        <property name="apiClient" ref="mpApiClient"/>
+        <property name="webhookSecret" value="${mercadopago.webhook.secret}"/>
+        <property name="signatureValidationEnabled" value="${mercadopago.webhook.signature.validation.enabled}"/>
+        <property name="toleranceSeconds" value="${mercadopago.webhook.tolerance.seconds}"/>
+    </bean>
+
+</beans>

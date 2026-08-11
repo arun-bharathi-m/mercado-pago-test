@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Mercado Pago Checkout API (Transparent) integration for SAP Commerce Cloud.
+ Core extension: item types, services, payment strategies, installment engine and webhook handling.
+-->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    <extension abstractclassprefix="Generated" classprefix="MercadoPagoCore" name="mercadopagocore">
+
+        <requires-extension name="basecommerce"/>
+        <requires-extension name="commerceservices"/>
+        <requires-extension name="processing"/>
+        <requires-extension name="payment"/>
+
+        <coremodule generated="true"
+                    manager="br.com.mercadopago.core.jalo.MercadoPagoCoreManager"
+                    packageroot="br.com.mercadopago.core"/>
+
+        <webmodule jspcompile="false" webroot="/mercadopagocore"/>
+
+        <meta key="extgen-template-extension" value="yempty"/>
+    </extension>
+</extensioninfo>

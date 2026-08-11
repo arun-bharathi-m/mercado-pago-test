@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Registers the Mercado Pago backoffice widget configuration so the cockpit
+ config XML is contributed to the explorer tree / editor area.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="mercadoPagoBackofficeWidgetConfig"
+          class="com.hybris.cockpitng.util.CockpitApplicationConfiguration">
+        <property name="location" value="/mercadopagobackoffice-backoffice-config.xml"/>
+    </bean>
+
+</beans>
