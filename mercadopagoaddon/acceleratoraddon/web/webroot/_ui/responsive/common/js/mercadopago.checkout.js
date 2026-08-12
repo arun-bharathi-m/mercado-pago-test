@@ -125,6 +125,7 @@
     toggle('mp-multicard-panel', method === 'MULTI_CARD');
     toggle('mp-pix-panel', method === 'PIX');
     toggle('mp-boleto-panel', method === 'BOLETO');
+    toggle('mp-wallet-panel', method === 'WALLET');
     if (method === 'MULTI_CARD') {
       mountSecondaryFields();
     }
@@ -144,6 +145,8 @@
     var flow;
     if (method === 'PIX' || method === 'BOLETO') {
       flow = payTokenless(method);
+    } else if (method === 'WALLET') {
+      flow = payWallet();
     } else if (method === 'MULTI_CARD') {
       flow = payMultiCard();
     } else {
@@ -166,6 +169,26 @@
       amount: cfg.amount,
       currency: cfg.currency,
       payerEmail: null,
+      payerDocumentType: valueOf('mp-docType'),
+      payerDocumentNumber: valueOf('mp-docNumber')
+    });
+  }
+
+  /*
+   * Wallet (account_money): no card token. Requires the shopper's Mercado Pago
+   * account email. The server may return a redirectUrl to complete on MP.
+   */
+  function payWallet() {
+    var email = valueOf('mp-wallet-email');
+    if (!email || email.indexOf('@') < 0) {
+      return Promise.reject(new Error('Enter the email of your Mercado Pago account.'));
+    }
+    return postPayment({
+      orderCode: cfg.orderCode,
+      paymentMethod: 'WALLET',
+      amount: cfg.amount,
+      currency: cfg.currency,
+      payerEmail: email,
       payerDocumentType: valueOf('mp-docType'),
       payerDocumentNumber: valueOf('mp-docNumber')
     });
@@ -246,6 +269,12 @@
     el.style.display = 'block';
     if (resp.approved) {
       el.innerHTML = '<div class="mp-approved">Payment approved. Order confirmed.</div>';
+    } else if (resp.redirectUrl) {
+      el.innerHTML =
+        '<div class="mp-redirect"><p>Complete your payment on Mercado Pago:</p>' +
+        '<a class="btn btn-primary" href="' + resp.redirectUrl + '" rel="noopener">' +
+        'Continuar no Mercado Pago</a></div>';
+      window.location.assign(resp.redirectUrl);
     } else if (resp.pixQrCodeBase64) {
       el.innerHTML =
         '<div class="mp-pix"><p>Scan the PIX QR code (expires soon):</p>' +

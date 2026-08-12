@@ -31,6 +31,7 @@
             <label><input type="radio" name="mpMethod" value="PIX"/> <spring:theme code="mercadopago.method.pix" text="PIX"/></label>
             <label><input type="radio" name="mpMethod" value="BOLETO"/> <spring:theme code="mercadopago.method.boleto" text="Boleto"/></label>
             <label><input type="radio" name="mpMethod" value="MULTI_CARD"/> <spring:theme code="mercadopago.method.multicard" text="Two cards"/></label>
+            <label><input type="radio" name="mpMethod" value="WALLET"/> <spring:theme code="mercadopago.method.wallet" text="Mercado Pago (saldo em conta)"/></label>
         </div>
 
         <%-- ================= Card panel (single card) ================= --%>
@@ -93,6 +94,13 @@
         </div>
         <div class="mp-panel" id="mp-boleto-panel" style="display:none;">
             <p><spring:theme code="mercadopago.boleto.help" text="A boleto will be generated after you confirm. It is valid for 3 days."/></p>
+        </div>
+        <div class="mp-panel" id="mp-wallet-panel" style="display:none;">
+            <p><spring:theme code="mercadopago.wallet.help" text="Pay with your Mercado Pago account balance. Enter the email of your Mercado Pago account; you may be redirected to Mercado Pago to confirm."/></p>
+            <div class="form-group">
+                <label><spring:theme code="mercadopago.wallet.email" text="Mercado Pago account email"/></label>
+                <input type="email" id="mp-wallet-email" class="form-control" autocomplete="email"/>
+            </div>
         </div>
 
         <div class="mp-messages" id="mp-messages" role="alert"></div>
