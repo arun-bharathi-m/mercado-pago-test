@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Backoffice cockpit configuration for Mercado Pago administration:
+   * explorer tree nodes for installment rules, payment infos and webhook events
+   * list views with the most relevant columns
+   * editor-area tabs for each managed type
+-->
+<config xmlns="http://www.hybris.com/cockpit/config"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:et="http://www.hybris.com/cockpitng/component/editorTree"
+        xmlns:lv="http://www.hybris.com/cockpitng/component/listView"
+        xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+
+    <!-- ===================== Explorer tree ===================== -->
+    <context type="explorer-tree" component="explorer-tree" merge-by="module">
+        <et:explorer-tree>
+            <et:navigation-node id="mercadopago.navigation">
+                <et:type-node id="mercadopago.installmentRules" code="MPInstallmentRule"/>
+                <et:type-node id="mercadopago.paymentInfos" code="MPPaymentInfo"/>
+                <et:type-node id="mercadopago.webhookEvents" code="MPWebhookEvent"/>
+            </et:navigation-node>
+        </et:explorer-tree>
+    </context>
+
+    <!-- ===================== Installment rules list ===================== -->
+    <context type="MPInstallmentRule" component="listview">
+        <lv:list-view>
+            <lv:column qualifier="code"/>
+            <lv:column qualifier="binPrefix"/>
+            <lv:column qualifier="cardBrand"/>
+            <lv:column qualifier="maxInstallments"/>
+            <lv:column qualifier="interestFreeInstallments"/>
+            <lv:column qualifier="monthlyInterestRate"/>
+            <lv:column qualifier="minAmountPerInstallment"/>
+            <lv:column qualifier="priority"/>
+            <lv:column qualifier="active"/>
+        </lv:list-view>
+    </context>
+
+    <context type="MPInstallmentRule" component="editor-area">
+        <editorArea:editorArea>
+            <editorArea:tab name="hmc.tab.general" position="1">
+                <editorArea:section name="hmc.section.general">
+                    <editorArea:attribute qualifier="code"/>
+                    <editorArea:attribute qualifier="binPrefix"/>
+                    <editorArea:attribute qualifier="cardBrand"/>
+                    <editorArea:attribute qualifier="active"/>
+                    <editorArea:attribute qualifier="priority"/>
+                    <editorArea:attribute qualifier="currency"/>
+                </editorArea:section>
+                <editorArea:section name="mercadopago.section.installments">
+                    <editorArea:attribute qualifier="maxInstallments"/>
+                    <editorArea:attribute qualifier="interestFreeInstallments"/>
+                    <editorArea:attribute qualifier="monthlyInterestRate"/>
+                    <editorArea:attribute qualifier="minAmountPerInstallment"/>
+                    <editorArea:attribute qualifier="minTotalAmount"/>
+                </editorArea:section>
+            </editorArea:tab>
+        </editorArea:editorArea>
+    </context>
+
+    <!-- ===================== Payment info list ===================== -->
+    <context type="MPPaymentInfo" component="listview">
+        <lv:list-view>
+            <lv:column qualifier="mpPaymentId"/>
+            <lv:column qualifier="mpPaymentMethod"/>
+            <lv:column qualifier="mpPaymentStatus"/>
+            <lv:column qualifier="installments"/>
+            <lv:column qualifier="lastFourDigits"/>
+            <lv:column qualifier="expiresAt"/>
+        </lv:list-view>
+    </context>
+
+    <context type="MPPaymentInfo" component="editor-area">
+        <editorArea:editorArea>
+            <editorArea:tab name="hmc.tab.general" position="1">
+                <editorArea:section name="mercadopago.section.payment">
+                    <editorArea:attribute qualifier="mpPaymentId"/>
+                    <editorArea:attribute qualifier="mpPaymentMethod"/>
+                    <editorArea:attribute qualifier="mpPaymentStatus"/>
+                    <editorArea:attribute qualifier="installments"/>
+                    <editorArea:attribute qualifier="lastFourDigits"/>
+                    <editorArea:attribute qualifier="cardBin"/>
+                    <editorArea:attribute qualifier="issuerId"/>
+                    <editorArea:attribute qualifier="expiresAt"/>
+                </editorArea:section>
+                <editorArea:section name="mercadopago.section.async">
+                    <editorArea:attribute qualifier="pixQrCode"/>
+                    <editorArea:attribute qualifier="boletoUrl"/>
+                    <editorArea:attribute qualifier="boletoBarcode"/>
+                    <editorArea:attribute qualifier="legPayments"/>
+                </editorArea:section>
+            </editorArea:tab>
+        </editorArea:editorArea>
+    </context>
+
+    <!-- ===================== Webhook events list ===================== -->
+    <context type="MPWebhookEvent" component="listview">
+        <lv:list-view>
+            <lv:column qualifier="eventId"/>
+            <lv:column qualifier="topic"/>
+            <lv:column qualifier="resourceId"/>
+            <lv:column qualifier="status"/>
+            <lv:column qualifier="signatureValid"/>
+            <lv:column qualifier="receivedAt"/>
+            <lv:column qualifier="processedAt"/>
+        </lv:list-view>
+    </context>
+
+    <context type="MPWebhookEvent" component="editor-area">
+        <editorArea:editorArea>
+            <editorArea:tab name="hmc.tab.general" position="1">
+                <editorArea:section name="mercadopago.section.webhook">
+                    <editorArea:attribute qualifier="eventId"/>
+                    <editorArea:attribute qualifier="topic"/>
+                    <editorArea:attribute qualifier="resourceId"/>
+                    <editorArea:attribute qualifier="status"/>
+                    <editorArea:attribute qualifier="signatureValid"/>
+                    <editorArea:attribute qualifier="receivedAt"/>
+                    <editorArea:attribute qualifier="processedAt"/>
+                    <editorArea:attribute qualifier="processingError"/>
+                    <editorArea:attribute qualifier="payload"/>
+                </editorArea:section>
+            </editorArea:tab>
+        </editorArea:editorArea>
+    </context>
+
+</config>

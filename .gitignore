@@ -1,0 +1,23 @@
+# Build output
+**/bin/
+**/classes/
+**/*.class
+**/*.jar
+**/gensrc/
+**/testsrc-gen/
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# Logs / temp
+*.log
+*.tmp
+
+# Local secrets (never commit real Mercado Pago credentials)
+**/local.properties
+**/*-secrets.properties

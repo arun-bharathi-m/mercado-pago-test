@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Backoffice customization for managing Mercado Pago payments and installment rules. -->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    <extension abstractclassprefix="Generated" classprefix="MercadoPagoBackoffice" name="mercadopagobackoffice">
+
+        <requires-extension name="mercadopagocore"/>
+        <requires-extension name="backoffice"/>
+
+        <coremodule generated="true"
+                    manager="br.com.mercadopago.backoffice.jalo.MercadoPagoBackofficeManager"
+                    packageroot="br.com.mercadopago.backoffice"/>
+
+        <meta key="backoffice-module" value="true"/>
+        <meta key="extgen-template-extension" value="ybackoffice"/>
+    </extension>
+</extensioninfo>

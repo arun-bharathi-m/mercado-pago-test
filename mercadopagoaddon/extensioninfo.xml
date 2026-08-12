@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Storefront AddOn contributing the Mercado Pago transparent checkout UI. -->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    <extension abstractclassprefix="Generated" classprefix="MercadoPagoAddOn" name="mercadopagoaddon">
+
+        <requires-extension name="mercadopagofacades"/>
+        <requires-extension name="yacceleratorstorefront"/>
+        <requires-extension name="acceleratorstorefrontcommons"/>
+
+        <coremodule generated="true"
+                    manager="br.com.mercadopago.addon.jalo.MercadoPagoAddOnManager"
+                    packageroot="br.com.mercadopago.addon"/>
+
+        <webmodule jspcompile="false" webroot="/mercadopagoaddon"/>
+
+        <meta key="extgen-template-extension" value="ycommercewebservices"/>
+    </extension>
+</extensioninfo>
